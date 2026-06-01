@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Europa Challenge SUPER</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#001b44,#0044aa,#0077ff);
+color:white;
+text-align:center;
+overflow-x:hidden;
+}
+
+.screen{
+display:none;
+padding:20px;
+}
+
+.active{
+display:block;
+}
+
+.logo{
+width:180px;
+margin-top:20px;
+border-radius:20px;
+box-shadow:0 0 20px gold;
+}
+
+h1{
+font-size:50px;
+color:#ffd700;
+text-shadow:0 0 15px white;
+}
+
+.card{
+background:white;
+color:black;
+max-width:900px;
+margin:auto;
+padding:25px;
+border-radius:25px;
+box-shadow:0 0 25px rgba(0,0,0,0.4);
+margin-top:20px;
+}
+
+button{
+background:#ffd700;
+border:none;
+padding:15px 25px;
+margin:10px;
+font-size:18px;
+border-radius:15px;
+cursor:pointer;
+font-weight:bold;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.08);
+}
+
+.stats{
+display:flex;
+justify-content:space-around;
+font-size:22px;
+font-weight:bold;
+margin:20px;
+}
+
+.question-img{
+width:340px;
+height:220px;
+object-fit:cover;
+border-radius:20px;
+margin:20px;
+box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+input{
+padding:12px;
+font-size:18px;
+border-radius:10px;
+border:none;
+width:260px;
+text-align:center;
+}
+
+.result{
+font-size:24px;
+font-weight:bold;
+margin-top:20px;
+}
+
+.progress{
+width:80%;
+height:20px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+margin:auto;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:#00d9ff;
+transition:0.5s;
+}
+
+.medal{
+font-size:100px;
+}
+
+.answers button{
+display:block;
+width:80%;
+margin:auto;
+margin-top:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- PORTADA -->
+
+<div id="startScreen" class="screen active">
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/8/84/European_flag.svg" class="logo">
+
+<h1>🌍 EUROPA CHALLENGE SUPER 🌍</h1>
+
+<h2>Día de Europa</h2>
+
+<h2>🏫 IES La Fresneda</h2>
+
+<p style="font-size:24px;">
+Creado por <b>Unax</b>
+</p>
+
+<button onclick="showInstructions()">▶ JUGAR</button>
+
+</div>
+
+<!-- INSTRUCCIONES -->
+
+<div id="instructionScreen" class="screen">
+
+<div class="card">
+
+<h1>📜 Instrucciones</h1>
+
+<p>🌍 Adivina países y capitales.</p>
+<p>🚩 Reconoce banderas.</p>
+<p>🏛️ Descubre monumentos.</p>
+<p>🇪🇺 Decide si pertenece a la UE.</p>
+<p>⭐ Correcto = +10 puntos.</p>
+<p>❌ Incorrecto = -5 puntos.</p>
+<p>⏰ Tienes 30 segundos.</p>
+
+<button onclick="startGame()">🚀 EMPEZAR</button>
+
+</div>
+
+</div>
+
+<!-- JUEGO -->
+
+<div id="gameScreen" class="screen">
+
+<div class="stats">
+
+<div>⭐ Puntos: <span id="score">0</span></div>
+
+<div>⏰ Tiempo: <span id="timer">30</span></div>
+
+<div>🎯 Nivel: <span id="level">1</span></div>
+
+</div>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="card">
+
+<h2 id="questionTitle"></h2>
+
+<img id="questionImage" class="question-img">
+
+<h2 id="question"></h2>
+
+<div id="textArea">
+
+<input type="text" id="answer">
+
+<br>
+
+<button onclick="checkAnswer()">Comprobar</button>
+
+</div>
+
+<div id="optionsArea" class="answers"></div>
+
+<p class="result" id="result"></p>
+
+</div>
+
+</div>
+
+<!-- FINAL -->
+
+<div id="endScreen" class="screen">
+
+<div class="card">
+
+<h1>🏆 FIN DEL JUEGO</h1>
+
+<h2>Puntuación: <span id="finalScore"></span></h2>
+
+<div class="medal" id="medal">🥉</div>
+
+<h2 id="rank"></h2>
+
+<button onclick="restartGame()">🔄 Jugar otra vez</button>
+
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+type:"text",
+title:"🌍 País",
+question:"¿Qué país tiene Madrid como capital?",
+answer:"España",
+image:"https://upload.wikimedia.org/wikipedia/commons/9/9a/Sagrada_Familia_01.jpg"
+},
+
+{
+type:"options",
+title:"🚩 Bandera",
+question:"¿De qué país es esta bandera?",
+answer:"Alemania",
+options:["Alemania","Italia","España","Francia"],
+image:"https://upload.wikimedia.org/wikipedia/en/b/ba/Flag_of_Germany.svg"
+},
+
+{
+type:"text",
+title:"🏛️ Monumento",
+question:"¿En qué país está el Coliseo?",
+answer:"Italia",
+image:"https://upload.wikimedia.org/wikipedia/commons/d/de/Colosseo_2020.jpg"
+},
+
+{
+type:"options",
+title:"🇪🇺 Unión Europea",
+question:"¿Portugal pertenece a la UE?",
+answer:"Sí",
+options:["Sí","No"],
+image:"https://upload.wikimedia.org/wikipedia/commons/c/c8/Belem_Tower_Lisbon.jpg"
+},
+
+{
+type:"text",
+title:"🏙️ Capitales",
+question:"¿Cuál es la capital de Grecia?",
+answer:"Atenas",
+image:"https://upload.wikimedia.org/wikipedia/commons/d/d6/Parthenon_from_west.jpg"
+},
+
+{
+type:"options",
+title:"🍕 Gastronomía",
+question:"¿De qué país es la pizza?",
+answer:"Italia",
+options:["Italia","Francia","Portugal","Alemania"],
+image:"https://upload.wikimedia.org/wikipedia/commons/d/d3/Supreme_pizza.jpg"
+},
+
+{
+type:"text",
+title:"🗺️ Mapa",
+question:"¿Qué país tiene forma de bota?",
+answer:"Italia",
+image:"https://upload.wikimedia.org/wikipedia/commons/0/03/Italy_topographic_map.svg"
+}
+
+];
+
+let current = 0;
+let score = 0;
+let timer = 30;
+let interval;
+
+function showInstructions(){
+
+document.getElementById("startScreen").classList.remove("active");
+
+document.getElementById("instructionScreen").classList.add("active");
+
+}
+
+function startGame(){
+
+document.getElementById("instructionScreen").classList.remove("active");
+
+document.getElementById("gameScreen").classList.add("active");
+
+loadQuestion();
+
+}
+
+function loadQuestion(){
+
+if(current >= questions.length){
+
+endGame();
+return;
+
+}
+
+const q = questions[current];
+
+document.getElementById("questionTitle").innerText = q.title;
+
+document.getElementById("question").innerText = q.question;
+
+document.getElementById("questionImage").src = q.image;
+
+document.getElementById("result").innerText = "";
+
+document.getElementById("level").innerText = current + 1;
+
+document.getElementById("answer").value = "";
+
+timer = 30;
+
+document.getElementById("timer").innerText = timer;
+
+clearInterval(interval);
+
+interval = setInterval(()=>{
+
+timer--;
+
+document.getElementById("timer").innerText = timer;
+
+if(timer <= 0){
+
+clearInterval(interval);
+
+score -= 5;
+
+updateScore();
+
+document.getElementById("result").innerText =
+"⏰ Tiempo terminado -5";
+
+setTimeout(nextQuestion,2000);
+
+}
+
+},1000);
+
+if(q.type === "text"){
+
+document.getElementById("textArea").style.display =
+"block";
+
+document.getElementById("optionsArea").style.display =
+"none";
+
+}else{
+
+document.getElementById("textArea").style.display =
+"none";
+
+document.getElementById("optionsArea").style.display =
+"block";
+
+showOptions(q.options);
+
+}
+
+updateProgress();
+
+}
+
+function showOptions(options){
+
+const area =
+document.getElementById("optionsArea");
+
+area.innerHTML = "";
+
+options.forEach(option=>{
+
+const btn = document.createElement("button");
+
+btn.innerText = option;
+
+btn.onclick = ()=>checkOption(option);
+
+area.appendChild(btn);
+
+});
+
+}
+
+function checkOption(option){
+
+if(option === questions[current].answer){
+
+correct();
+
+}else{
+
+wrong();
+
+}
+
+}
+
+function checkAnswer(){
+
+const user =
+document.getElementById("answer").value
+.trim()
+.toLowerCase();
+
+const correctAnswer =
+questions[current].answer.toLowerCase();
+
+if(user === correctAnswer){
+
+correct();
+
+}else{
+
+wrong();
+
+}
+
+}
+
+function correct(){
+
+score += 10;
+
+updateScore();
+
+document.getElementById("result").innerText =
+"✅ Correcto +10";
+
+clearInterval(interval);
+
+setTimeout(nextQuestion,2000);
+
+}
+
+function wrong(){
+
+score -= 5;
+
+updateScore();
+
+document.getElementById("result").innerText =
+"❌ Incorrecto -5";
+
+}
+
+function nextQuestion(){
+
+current++;
+
+loadQuestion();
+
+}
+
+function updateScore(){
+
+document.getElementById("score").innerText = score;
+
+}
+
+function updateProgress(){
+
+let progress =
+(current/questions.length)*100;
+
+document.getElementById("progressBar").style.width =
+progress + "%";
+
+}
+
+function endGame(){
+
+document.getElementById("gameScreen").classList.remove("active");
+
+document.getElementById("endScreen").classList.add("active");
+
+document.getElementById("finalScore").innerText = score;
+
+if(score >= 60){
+
+document.getElementById("medal").innerText = "🥇";
+
+document.getElementById("rank").innerText =
+"Experto Europeo";
+
+}else if(score >= 30){
+
+document.getElementById("medal").innerText = "🥈";
+
+document.getElementById("rank").innerText =
+"Buen jugador";
+
+}else{
+
+document.getElementById("medal").innerText = "🥉";
+
+document.getElementById("rank").innerText =
+"Aprendiz Europeo";
+
+}
+
+}
+
+function restartGame(){
+
+current = 0;
+
+score = 0;
+
+document.getElementById("score").innerText = 0;
+
+document.getElementById("endScreen").classList.remove("active");
+
+document.getElementById("gameScreen").classList.add("active");
+
+loadQuestion();
+
+}
+
+</script>
+
+</body>
+</html>
